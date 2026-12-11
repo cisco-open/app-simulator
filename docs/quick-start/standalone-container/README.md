@@ -7,6 +7,12 @@ generators for [kubernetes](kubernetes.md) or
 standalone. In this document you will find a few standalone examples that
 demonstrate this use case.
 
+The service images and the MySQL initializer read their mounted JSON
+configuration from `/config.json`. Set `APP_CONFIG_FILE` to read a different
+file. If neither a path nor a mounted file is present, they use the existing
+`APP_CONFIG` environment variable. The curl loader reads `/config.json` or
+uses its `URLS`, `WAIT` and `SLEEP` environment variables.
+
 ## Table Of Contents
 
 ## Java application with OpenTelemetry

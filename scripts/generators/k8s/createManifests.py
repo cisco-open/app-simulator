@@ -178,11 +178,10 @@ def main():
                         context = merge_dicts(globalConfig, config)
                         context["serviceName"] = loader
                         context["type"] = config["type"]
-                        context["urls"] = " ".join(config["urls"])
                         print(f"Context to be passed: {context}")
                         write_yaml(
                             f"./deployments/{loader}-configmap.yaml",
-                            renderConfigMap2(key, config, loader),
+                            renderConfigMap2(key, context, loader),
                         )
                         write_yaml(
                             f"./deployments/{loader}-deployment.yaml",

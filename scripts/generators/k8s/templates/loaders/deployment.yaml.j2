@@ -29,13 +29,10 @@ spec:
       - name: loader-container
 {%- if type == 'curl' %}
         image: {{ imageNamePrefix|default('ghcr.io/cisco-open/') }}app-simulator-loaders-{{ type }}:{{ imageVersion|default('latest') }}
-        env:
-          - name: URLS
-            value: {{ urls }}
-          - name: WAIT
-            value: "{{ wait }}"
-          - name: SLEEP
-            value: "{{ sleep }}"
+        volumeMounts:
+          - name: config-json
+            mountPath: /config.json
+            subPath: config.json
 {%- endif %}
         imagePullPolicy: Always
         resources:
@@ -45,4 +42,7 @@ spec:
           requests:
             memory: "128Mi"
             cpu: "150m"
-
+      volumes:
+        - name: config-json
+          configMap:
+            name: {{ serviceName }}-json
