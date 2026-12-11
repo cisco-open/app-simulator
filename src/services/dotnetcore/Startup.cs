@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -120,11 +121,24 @@ namespace dotnetcore
                 app.UseDeveloperExceptionPage();
             }
 
-            string appConfig = Environment.GetEnvironmentVariable("APP_CONFIG");
-
-            if (String.IsNullOrEmpty(appConfig))
+            string configFile = Environment.GetEnvironmentVariable("APP_CONFIG_FILE");
+            if (String.IsNullOrEmpty(configFile) && File.Exists("/config.json"))
             {
-                appConfig = "{ endpoints: {}}";
+                configFile = "/config.json";
+            }
+
+            string appConfig;
+            if (!String.IsNullOrEmpty(configFile))
+            {
+                appConfig = File.ReadAllText(configFile);
+            }
+            else
+            {
+                appConfig = Environment.GetEnvironmentVariable("APP_CONFIG");
+                if (String.IsNullOrEmpty(appConfig))
+                {
+                    appConfig = "{ endpoints: {}}";
+                }
             }
             
             Console.WriteLine(appConfig);

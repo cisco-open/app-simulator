@@ -12,6 +12,8 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -45,13 +47,22 @@ public class JavaNode {
     StatusPrinter.print(loggerContext);
 
     logger.info("Reading AppConfig");
-    String envAppConfig = System.getenv("APP_CONFIG");
-    logger.info("Using config {}", envAppConfig);
-    if (envAppConfig == null) {
-      envAppConfig = "{\"endpoints\":{\"http\":{}}}";
+    String configFile = System.getenv("APP_CONFIG_FILE");
+    if ((configFile == null || configFile.isEmpty()) && Files.exists(Path.of("/config.json"))) {
+      configFile = "/config.json";
     }
 
-    JsonReader jsonReader = Json.createReader(new StringReader(envAppConfig));
+    String appConfig;
+    if (configFile != null && !configFile.isEmpty()) {
+      appConfig = Files.readString(Path.of(configFile));
+    } else {
+      appConfig = System.getenv("APP_CONFIG");
+      if (appConfig == null) {
+        appConfig = "{\"endpoints\":{\"http\":{}}}";
+      }
+    }
+
+    JsonReader jsonReader = Json.createReader(new StringReader(appConfig));
     JsonObject config = jsonReader.readObject();
 
     CacheManager cm = CacheManager.getInstance();

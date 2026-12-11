@@ -1,7 +1,20 @@
 <?php
 echo "Setup ...".PHP_EOL;
 
-$config = json_decode($_SERVER['APP_CONFIG']);
+$configPath = getenv('APP_CONFIG_FILE');
+if ($configPath !== false && $configPath !== '') {
+  $json = file_get_contents($configPath);
+} elseif (file_exists('/config.json')) {
+  $json = file_get_contents('/config.json');
+} else {
+  $json = getenv('APP_CONFIG');
+}
+
+$config = json_decode($json);
+if (!$config || !isset($config->databases)) {
+  fwrite(STDERR, "Expected a JSON configuration containing databases.".PHP_EOL);
+  exit(1);
+}
 
 $result = "";
 
